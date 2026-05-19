@@ -30,6 +30,8 @@ function preprocess(expr){
   // Replace Ans and M
   expr = expr.replace(/\bAns\b/g, String(lastAns));
   expr = expr.replace(/\bM\b/g, String(memory));
+  // Replace factorial notation n! with factorial(n) for fallback
+  expr = expr.replace(/(\d+(?:\.\d+)?)!/g, 'factorial($1)');
   return expr;
 }
 
@@ -58,7 +60,9 @@ function evaluateExpression(raw){
       lastAns = (typeof res === 'number') ? res : lastAns;
       return String(res);
     }else{
-      const fn = new Function('with(Math){return ('+expr+');}');
+      // Provide helpers (ln, log10, factorial) for the fallback evaluator
+      const helpers = "var ln=Math.log; var log10=Math.log10||function(x){return Math.log(x)/Math.LN10;}; var factorial=function(n){n=Math.floor(n); if(n<0) return NaN; var r=1; for(var i=1;i<=n;i++) r*=i; return r}; ";
+      const fn = new Function(helpers + 'with(Math){return ('+expr+');}');
       const res = fn();
       lastAns = (typeof res === 'number') ? res : lastAns;
       return String(res);
@@ -92,8 +96,9 @@ keys.forEach(k=>k.addEventListener('click', ()=>{
 
 function appendToExpr(s){
   if(!s) return;
-  if(exprEl.textContent === '0') setExpr(s);
-  else setExpr(exprEl.textContent + s);
+  const cur = exprEl.textContent;
+  if(!cur || cur === '0') setExpr(s);
+  else setExpr(cur + s);
 }
 
 // mode toggle
@@ -110,12 +115,19 @@ document.addEventListener('keydown', e=>{
     if(out !== 'Error') lastAns = Number(out);
   }else if(e.key === 'Backspace'){
     const s = exprEl.textContent;
-    setExpr(s.length>1 ? s.slice(0,-1) : '');
+    setExpr(s.length>1 ? s.slice(0,-1) : '0');
   }else if(e.ctrlKey && e.key.toLowerCase() === 'm'){
     // Ctrl+M memory store
     memory = Number(display.textContent) || 0; updateMemUI();
   }else if(/^[0-9+\-*/().^]$/.test(e.key)){
     appendToExpr(e.key);
   }
+});
+
+// backspace button handler
+const backBtn = document.getElementById('backspace');
+if(backBtn) backBtn.addEventListener('click', ()=>{
+  const s = exprEl.textContent;
+  setExpr(s.length>1 ? s.slice(0,-1) : '0');
 });
 
