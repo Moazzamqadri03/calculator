@@ -32,6 +32,10 @@ function preprocess(expr){
   expr = expr.replace(/\bM\b/g, String(memory));
   // Replace factorial notation n! with factorial(n) for fallback
   expr = expr.replace(/(\d+(?:\.\d+)?)!/g, 'factorial($1)');
+
+  // Allow functions without parentheses, e.g. sin30 -> sin(30)
+  expr = expr.replace(/\b(sin|cos|tan|asin|acos|atan|ln|log10|sqrt)\s*([+-]?\d+(?:\.\d+)?|pi|e|Ans|M)/gi, '$1($2)');
+
   return expr;
 }
 
