@@ -51,6 +51,10 @@ function evaluateExpression(raw){
     Ans: lastAns,
     M: memory
   };
+  // add common helpers so math.js can use them by name
+  scope.ln = Math.log;
+  scope.log10 = Math.log10 || (x => Math.log(x)/Math.LN10);
+  scope.factorial = function(n){ n = Math.floor(n); if(n<0) return NaN; let r=1; for(let i=1;i<=n;i++) r*=i; return r };
 
   try{
     // use math.js if available, otherwise fallback to Function

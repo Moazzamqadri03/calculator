@@ -28,7 +28,7 @@ body{
 .btn:hover{transform:translateY(-2px)}
 .btn.op{background:linear-gradient(180deg, rgba(7,89,133,0.08), rgba(7,89,133,0.02));}
 .btn.fn{background:linear-gradient(180deg, rgba(124,58,237,0.12), rgba(6,182,212,0.04));}
-.btn.equal{grid-column:4;grid-row:7;background:linear-gradient(180deg,var(--accent),var(--accent-2));color:white}
+.btn.equal{grid-column:4;grid-row:auto;grid-row:span 2;background:linear-gradient(180deg,var(--accent),var(--accent-2));color:white}
 .btn.wide{grid-column:1 / span 2}
 .btn.small{padding:6px 8px;font-size:0.85rem}
 .watermark{text-align:center;margin-top:10px;font-size:0.85rem;opacity:0.85}
