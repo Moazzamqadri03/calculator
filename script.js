@@ -1,63 +1,121 @@
+const exprEl = document.getElementById('expr');
 const display = document.getElementById('display');
+const memValEl = document.getElementById('memVal');
+const modeToggle = document.getElementById('modeToggle');
 const keys = document.querySelectorAll('.btn');
 
+let isDeg = true;
+let memory = 0;
+let lastAns = 0;
+
+function setExpr(v){ exprEl.textContent = v }
 function setDisplay(v){ display.textContent = v }
 
-function safeEval(expr){
-  // Replace ^ with ** for exponent
-  expr = expr.replace(/\^/g, '**');
-  // Map sqrt to Math.sqrt and common functions
-  const map = {
-    'sin(': 'Math.sin(',
-    'cos(': 'Math.cos(',
-    'tan(': 'Math.tan(',
-    'log(': 'Math.log(',
-    'sqrt(': 'Math.sqrt('
-  };
-  for(const k in map) expr = expr.split(k).join(map[k]);
+function updateMemUI(){ memValEl.textContent = String(memory) }
 
-  // Very small whitelist: allow digits, operators, Math and parentheses and decimals
-  if(!/^[0-9+\-*/().,\s*MathMathsincoqrtglexpnaPIE]+$/.test(expr)){
-    // fallback to Function to evaluate but keep simple
+// Pre-process expression when in DEG mode
+function preprocess(expr){
+  if(isDeg){
+    expr = expr.replace(/\bsin\(/g, 'sinDeg(')
+               .replace(/\bcos\(/g, 'cosDeg(')
+               .replace(/\btan\(/g, 'tanDeg(')
+               .replace(/\basin\(/g, 'asinDeg(')
+               .replace(/\bacos\(/g, 'acosDeg(')
+               .replace(/\batan\(/g, 'atanDeg(');
   }
+  // Allow using ^ as power
+  expr = expr.replace(/\^/g, '**');
+  // Replace pi and e tokens
+  expr = expr.replace(/\bpi\b/g, 'PI').replace(/\be\b/g, 'E');
+  // Replace Ans and M
+  expr = expr.replace(/\bAns\b/g, String(lastAns));
+  expr = expr.replace(/\bM\b/g, String(memory));
+  return expr;
+}
+
+function evaluateExpression(raw){
+  if(!raw || raw.trim() === '') return '0';
+  const expr = preprocess(raw);
+  // create scope with helper functions
+  const scope = {
+    PI: Math.PI,
+    E: Math.E,
+    sinDeg: x => Math.sin(x * Math.PI / 180),
+    cosDeg: x => Math.cos(x * Math.PI / 180),
+    tanDeg: x => Math.tan(x * Math.PI / 180),
+    asinDeg: x => Math.asin(x) * 180 / Math.PI,
+    acosDeg: x => Math.acos(x) * 180 / Math.PI,
+    atanDeg: x => Math.atan(x) * 180 / Math.PI,
+    Ans: lastAns,
+    M: memory
+  };
 
   try{
-    // Evaluate using Function to avoid using eval directly
-    const fn = new Function('return ('+expr+');');
-    const res = fn();
-    if(res === Infinity || Number.isNaN(res)) return 'Error';
-    return String(res);
+    // use math.js if available, otherwise fallback to Function
+    if(window.math && typeof window.math.evaluate === 'function'){
+      const res = window.math.evaluate(expr, scope);
+      if(typeof res === 'number' && !isFinite(res)) return 'Error';
+      lastAns = (typeof res === 'number') ? res : lastAns;
+      return String(res);
+    }else{
+      const fn = new Function('with(Math){return ('+expr+');}');
+      const res = fn();
+      lastAns = (typeof res === 'number') ? res : lastAns;
+      return String(res);
+    }
   }catch(e){
     return 'Error';
   }
 }
 
-keys.forEach(k=>k.addEventListener('click', e=>{
+// Button clicks
+keys.forEach(k=>k.addEventListener('click', ()=>{
   const val = k.dataset.val;
   if(k.id === 'clear'){
-    setDisplay('0');
-    return;
+    setExpr(''); setDisplay('0'); return;
   }
   if(k.id === 'equals'){
-    const out = safeEval(display.textContent);
+    const raw = exprEl.textContent;
+    const out = evaluateExpression(raw);
     setDisplay(out);
+    if(out !== 'Error') lastAns = Number(out);
     return;
   }
-  // Append value
-  if(display.textContent === '0') setDisplay(val);
-  else setDisplay(display.textContent + val);
+  if(k.id === 'fact'){
+    // append factorial operator for math.js
+    appendToExpr('!');
+    return;
+  }
+  // append value
+  appendToExpr(val);
 }));
 
-// keyboard support
+function appendToExpr(s){
+  if(!s) return;
+  if(exprEl.textContent === '0') setExpr(s);
+  else setExpr(exprEl.textContent + s);
+}
+
+// mode toggle
+modeToggle.addEventListener('click', ()=>{
+  isDeg = !isDeg;
+  modeToggle.textContent = isDeg ? 'DEG' : 'RAD';
+});
+
+// Keyboard support
 document.addEventListener('keydown', e=>{
   if(e.key === 'Enter'){
-    const out = safeEval(display.textContent);
+    const out = evaluateExpression(exprEl.textContent);
     setDisplay(out);
+    if(out !== 'Error') lastAns = Number(out);
   }else if(e.key === 'Backspace'){
-    const s = display.textContent;
-    setDisplay(s.length>1 ? s.slice(0,-1) : '0');
-  }else if(/^[0-9+\-*/().]$/.test(e.key)){
-    if(display.textContent === '0') setDisplay(e.key);
-    else setDisplay(display.textContent + e.key);
+    const s = exprEl.textContent;
+    setExpr(s.length>1 ? s.slice(0,-1) : '');
+  }else if(e.ctrlKey && e.key.toLowerCase() === 'm'){
+    // Ctrl+M memory store
+    memory = Number(display.textContent) || 0; updateMemUI();
+  }else if(/^[0-9+\-*/().^]$/.test(e.key)){
+    appendToExpr(e.key);
   }
 });
+

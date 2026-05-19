@@ -11,12 +11,30 @@
     <h1 class="logo">Scientific Calculator</h1>
 
     <section class="calculator">
-      <div class="display" id="display">0</div>
+      <div class="top-row">
+        <div class="meta">
+          <div class="mode">Mode: <button id="modeToggle" class="small">DEG</button></div>
+          <div class="mem">M: <span id="memVal">0</span></div>
+        </div>
+      </div>
+
+      <div class="display" id="expr">0</div>
+      <div class="result" id="display">0</div>
 
       <div class="keys">
+        <button class="btn fn" data-val="pi">π</button>
+        <button class="btn fn" data-val="e">e</button>
         <button class="btn fn" data-val="sin(">sin</button>
+        <button class="btn fn" data-val="asin(">sin⁻¹</button>
+
         <button class="btn fn" data-val="cos(">cos</button>
+        <button class="btn fn" data-val="acos(">cos⁻¹</button>
         <button class="btn fn" data-val="tan(">tan</button>
+        <button class="btn fn" data-val="atan(">tan⁻¹</button>
+
+        <button class="btn fn" data-val="ln(">ln</button>
+        <button class="btn fn" data-val="log10(">log</button>
+        <button class="btn fn" data-val="sqrt(">√</button>
         <button class="btn op" data-val="(">(</button>
 
         <button class="btn" data-val="7">7</button>
@@ -40,7 +58,7 @@
         <button class="btn op" data-val="+">+</button>
 
         <button class="btn wide" id="clear">C</button>
-        <button class="btn wide" id="sqrt" data-val="sqrt(">√</button>
+        <button class="btn" id="fact" data-val="!">x!</button>
         <button class="btn equal" id="equals">=</button>
       </div>
     </section>
@@ -48,6 +66,7 @@
     <footer class="watermark">Made with ❤️ by <span class="author">Moazzam Qadri</span></footer>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@11.8.0/lib/browser/math.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
