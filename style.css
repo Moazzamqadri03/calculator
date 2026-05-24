@@ -14,13 +14,15 @@ body{
   display:flex;align-items:center;justify-content:center;padding:18px;
   min-height:100vh;color:#e6eef8;
 }
-.app{width:min(100%,380px)}
-.logo{text-align:center;margin:0 0 10px;font-weight:600;letter-spacing:0.35px;font-size:1.1rem}
+.app{width:min(100%,360px)}
+.logo{text-align:center;margin:0 0 8px;font-weight:600;letter-spacing:0.35px;font-size:1.05rem}
 .calculator{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
   border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(2,6,23,0.55);backdrop-filter: blur(6px)}
-.top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.mode .small{background:transparent;border:1px solid rgba(255,255,255,0.08);padding:5px 8px;border-radius:8px;color:var(--accent);cursor:pointer;font-size:0.85rem}
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mode .small,
+.convert .small{background:transparent;border:1px solid rgba(255,255,255,0.08);padding:4px 8px;border-radius:8px;color:var(--accent);cursor:pointer;font-size:0.82rem}
+.convert{display:flex;gap:6px;align-items:center;}
 .display{height:36px;background:transparent;border-radius:6px;padding:8px 12px;font-size:0.9rem;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;color:#bcd2ee}
 .result{height:58px;background:var(--glass);border-radius:10px;padding:10px 12px;font-size:1.3rem;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;margin-top:8px}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}

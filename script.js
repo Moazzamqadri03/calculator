@@ -39,6 +39,9 @@ function preprocess(expr){
   return expr;
 }
 
+function degToRad(x){ return x * Math.PI / 180 }
+function radToDeg(x){ return x * 180 / Math.PI }
+
 function evaluateExpression(raw){
   if(!raw || raw.trim() === '') return '0';
   const expr = preprocess(raw);
@@ -53,7 +56,9 @@ function evaluateExpression(raw){
     acosDeg: x => Math.acos(x) * 180 / Math.PI,
     atanDeg: x => Math.atan(x) * 180 / Math.PI,
     Ans: lastAns,
-    M: memory
+    M: memory,
+    deg2rad: degToRad,
+    rad2deg: radToDeg
   };
   // add common helpers so math.js can use them by name
   scope.ln = Math.log;
@@ -68,8 +73,8 @@ function evaluateExpression(raw){
       lastAns = (typeof res === 'number') ? res : lastAns;
       return String(res);
     }else{
-      // Provide helpers (ln, log10, factorial) for the fallback evaluator
-      const helpers = "var ln=Math.log; var log10=Math.log10||function(x){return Math.log(x)/Math.LN10;}; var factorial=function(n){n=Math.floor(n); if(n<0) return NaN; var r=1; for(var i=1;i<=n;i++) r*=i; return r}; ";
+      // Provide helpers (ln, log10, factorial, deg2rad, rad2deg) for the fallback evaluator
+      const helpers = "var ln=Math.log; var log10=Math.log10||function(x){return Math.log(x)/Math.LN10;}; var factorial=function(n){n=Math.floor(n); if(n<0) return NaN; var r=1; for(var i=1;i<=n;i++) r*=i; return r}; var deg2rad=function(x){return x*Math.PI/180}; var rad2deg=function(x){return x*180/Math.PI}; ";
       const fn = new Function(helpers + 'with(Math){return ('+expr+');}');
       const res = fn();
       lastAns = (typeof res === 'number') ? res : lastAns;
@@ -113,6 +118,23 @@ function appendToExpr(s){
 modeToggle.addEventListener('click', ()=>{
   isDeg = !isDeg;
   modeToggle.textContent = isDeg ? 'DEG' : 'RAD';
+});
+
+const degRadBtn = document.getElementById('degRad');
+const radDegBtn = document.getElementById('radDeg');
+if(degRadBtn) degRadBtn.addEventListener('click', ()=>{
+  const value = Number(display.textContent);
+  if(isNaN(value)) return;
+  const out = degToRad(value);
+  setDisplay(out);
+  setExpr(String(out));
+});
+if(radDegBtn) radDegBtn.addEventListener('click', ()=>{
+  const value = Number(display.textContent);
+  if(isNaN(value)) return;
+  const out = radToDeg(value);
+  setDisplay(out);
+  setExpr(String(out));
 });
 
 // Keyboard support
