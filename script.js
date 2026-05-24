@@ -15,14 +15,8 @@ function updateMemUI(){ memValEl.textContent = String(memory) }
 
 // Pre-process expression when in DEG mode
 function preprocess(expr){
-  if(isDeg){
-    expr = expr.replace(/\bsin\(/g, 'sinDeg(')
-               .replace(/\bcos\(/g, 'cosDeg(')
-               .replace(/\btan\(/g, 'tanDeg(')
-               .replace(/\basin\(/g, 'asinDeg(')
-               .replace(/\bacos\(/g, 'acosDeg(')
-               .replace(/\batan\(/g, 'atanDeg(');
-  }
+  // Allow functions without parentheses, e.g. sin30 -> sin(30)
+  expr = expr.replace(/\b(sin|cos|tan|asin|acos|atan|ln|log10|sqrt)\s*([+-]?\d+(?:\.\d+)?|pi|e|Ans|M)/gi, '$1($2)');
   // Allow using ^ as power
   expr = expr.replace(/\^/g, '**');
   // Replace pi and e tokens
@@ -33,14 +27,27 @@ function preprocess(expr){
   // Replace factorial notation n! with factorial(n) for fallback
   expr = expr.replace(/(\d+(?:\.\d+)?)!/g, 'factorial($1)');
 
-  // Allow functions without parentheses, e.g. sin30 -> sin(30)
-  expr = expr.replace(/\b(sin|cos|tan|asin|acos|atan|ln|log10|sqrt)\s*([+-]?\d+(?:\.\d+)?|pi|e|Ans|M)/gi, '$1($2)');
+  if(isDeg){
+    expr = expr.replace(/\bsin\(/g, 'sinDeg(')
+               .replace(/\bcos\(/g, 'cosDeg(')
+               .replace(/\btan\(/g, 'tanDeg(')
+               .replace(/\basin\(/g, 'asinDeg(')
+               .replace(/\bacos\(/g, 'acosDeg(')
+               .replace(/\batan\(/g, 'atanDeg(');
+  }
 
   return expr;
 }
 
 function degToRad(x){ return x * Math.PI / 180 }
 function radToDeg(x){ return x * 180 / Math.PI }
+
+function formatResult(value){
+  if(typeof value !== 'number') return String(value);
+  if(!isFinite(value)) return 'Error';
+  const rounded = Math.round(value * 1e12) / 1e12;
+  return String(rounded).replace(/\.0+$|(?<=\.[0-9]*?)0+$/,'');
+}
 
 function evaluateExpression(raw){
   if(!raw || raw.trim() === '') return '0';
@@ -71,14 +78,14 @@ function evaluateExpression(raw){
       const res = window.math.evaluate(expr, scope);
       if(typeof res === 'number' && !isFinite(res)) return 'Error';
       lastAns = (typeof res === 'number') ? res : lastAns;
-      return String(res);
+      return formatResult(res);
     }else{
       // Provide helpers (ln, log10, factorial, deg2rad, rad2deg) for the fallback evaluator
       const helpers = "var ln=Math.log; var log10=Math.log10||function(x){return Math.log(x)/Math.LN10;}; var factorial=function(n){n=Math.floor(n); if(n<0) return NaN; var r=1; for(var i=1;i<=n;i++) r*=i; return r}; var deg2rad=function(x){return x*Math.PI/180}; var rad2deg=function(x){return x*180/Math.PI}; ";
       const fn = new Function(helpers + 'with(Math){return ('+expr+');}');
       const res = fn();
       lastAns = (typeof res === 'number') ? res : lastAns;
-      return String(res);
+      return formatResult(res);
     }
   }catch(e){
     return 'Error';
